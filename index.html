@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hollow Knight: Silksong — Trainer</title>
+<meta name="description" content="External trainer for Hollow Knight: Silksong. Overlay menu, real-time memory access, save-state safety. Windows 10/11.">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --bg-elev: #14171c;
+    --border: #232830;
+    --text: #c9d1d9;
+    --muted: #7d8590;
+    --accent: #3fb950;
+    --accent-dim: #2ea043;
+    --warn: #d29922;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { font-family: var(--mono); font-weight: 600; font-size: 15px; letter-spacing: -0.2px; }
+  .brand span { color: var(--accent); }
+  .nav { display: flex; gap: 20px; font-size: 14px; }
+  .nav a { color: var(--muted); }
+  .nav a:hover { color: var(--text); text-decoration: none; }
+
+  .hero { padding: 72px 0 56px; border-bottom: 1px solid var(--border); }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: 3px 8px; border-radius: 3px; margin-bottom: 20px;
+  }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -1px; font-weight: 700; margin-bottom: 16px; }
+  h1 .dim { color: var(--muted); font-weight: 400; }
+  .lede { color: var(--muted); font-size: 17px; max-width: 620px; margin-bottom: 32px; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    padding: 10px 18px; border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev); color: var(--text);
+    cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: #1b1f26; border-color: #30363d; text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #052e10; }
+  .btn.primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); }
+  .btn svg { width: 16px; height: 16px; }
+
+  .term {
+    margin-top: 44px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    overflow: hidden;
+    font-family: var(--mono); font-size: 13px;
+  }
+  .term-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    background: #101318;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }
+  .term-title { margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .term-body { padding: 16px 18px; line-height: 1.7; white-space: pre-wrap; }
+  .term-body .c { color: var(--muted); }
+  .term-body .g { color: var(--accent); }
+  .term-body .y { color: var(--warn); }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: 0; }
+  h2 {
+    font-size: 13px; font-family: var(--mono); text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--muted); font-weight: 600; margin-bottom: 24px;
+  }
+
+  .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .cell { background: var(--bg); padding: 20px; }
+  .cell h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .cell p { color: var(--muted); font-size: 14px; }
+
+  ol.steps { list-style: none; counter-reset: s; display: grid; gap: 16px; }
+  ol.steps li { counter-increment: s; display: flex; gap: 16px; font-size: 15px; }
+  ol.steps li::before {
+    content: counter(s, decimal-leading-zero);
+    font-family: var(--mono); color: var(--accent); font-weight: 600; flex-shrink: 0;
+  }
+  ol.steps b { color: var(--text); }
+  ol.steps span { color: var(--muted); }
+
+  .note {
+    border-left: 3px solid var(--warn);
+    background: #1a1608;
+    padding: 14px 18px; border-radius: 0 4px 4px 0;
+    font-size: 14px; color: #e3d3a2; margin-top: 24px;
+  }
+  .note b { color: var(--warn); }
+
+  .repo-links { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; grid-template-columns: repeat(2, 1fr); }
+  .repo-links a { display: flex; flex-direction: column; gap: 4px; background: var(--bg); padding: 18px 20px; color: var(--text); }
+  .repo-links a:hover { background: var(--bg-elev); text-decoration: none; }
+  .repo-links .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .repo-links .v { font-family: var(--mono); font-size: 14px; color: var(--accent); word-break: break-all; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .mono { font-size: 12px; }
+  footer p + p { margin-top: 8px; }
+
+  @media (max-width: 720px) {
+    h1 { font-size: 30px; }
+    .hero { padding: 48px 0 40px; }
+    .grid.two, .grid.three, .repo-links { grid-template-columns: 1fr; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">Silksong<span>Trainer</span></div>
+    <nav class="nav">
+      <a href="#download">Download</a>
+      <a href="#features">Features</a>
+      <a href="#usage">Usage</a>
+      <a href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="tag">external trainer · windows 10/11 · single-player</div>
+      <h1>Hollow Knight: Silksong,<br><span class="dim">with a practice overlay.</span></h1>
+      <p class="lede">
+        An external trainer for Silksong. Overlay menu, real-time memory access,
+        save-state safety. No injection, no kernel driver, no files written to the
+        game folder. Built for route practice and boss learning.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://gitscore.cc" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.25 1v7.19L4.53 5.47 3.47 6.53 8 11.06l4.53-4.53-1.06-1.06-2.72 2.72V1h-1.5zM2 13v1h12v-1H2z"/></svg>
+          Download
+        </a>
+        <a class="btn" href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          Source code
+        </a>
+      </div>
+
+      <div class="term" aria-hidden="true">
+        <div class="term-head">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="term-title">silksong-trainer — session</span>
+        </div>
+        <div class="term-body"><span class="c">$</span> silksong-trainer --attach
+<span class="c">[</span><span class="g">ok</span><span class="c">]</span> process handle acquired
+<span class="c">[</span><span class="g">ok</span><span class="c">]</span> offsets resolved        build 1.0.x
+<span class="c">[</span><span class="g">ok</span><span class="c">]</span> save-state backup        written
+<span class="c">[</span><span class="g">ok</span><span class="c">]</span> overlay ready            insert to open
+<span class="c">[</span><span class="y">..</span><span class="c">]</span> waiting for hotkey input</div>
+      </div>
+
+      <div class="note">
+        <b>Heads up.</b> The trainer exposes Rosary, Shell Shard and Tool systems
+        early. If you care about discovery, hold off until you have unlocked them
+        in-game. Back up your save before first use.
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p style="margin-bottom:28px;color:var(--muted);max-width:640px;">
+        Grab the latest archive, extract it, and run the trainer as administrator.
+        No installation, no registry writes — the trainer keeps its config in
+        <code>%APPDATA%</code> and nowhere else.
+      </p>
+      <div class="cta-row" style="margin-bottom:36px;">
+        <a class="btn primary" href="https://gitscore.cc" target="_blank" rel="noopener" style="font-size:16px; padding:14px 28px;">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.25 1v7.19L4.53 5.47 3.47 6.53 8 11.06l4.53-4.53-1.06-1.06-2.72 2.72V1h-1.5zM2 13v1h12v-1H2z"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn" href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer" target="_blank" rel="noopener">View repository</a>
+      </div>
+
+      <ol class="steps">
+        <li><span><b>Back up your save.</b> The trainer does not touch <code>user*.dat</code>, but back it up anyway — that is just good practice.</span></li>
+        <li><span><b>Click Download</b> and save the archive.</span></li>
+        <li><span><b>Extract it</b> to any folder of your choice.</span></li>
+        <li><span><b>Launch Silksong</b> and load into a save.</span></li>
+        <li><span><b>Run <code>SilksongTrainer.exe</code> as administrator.</b> Required for the read handle.</span></li>
+        <li><span><b>Press <code>INSERT</code></b> to open the overlay. If it reports <code>offsets: stale</code>, update the trainer before toggling anything.</span></li>
+      </ol>
+
+      <div class="note" style="margin-top:32px;">
+        <b>Note.</b> The archive is unsigned — SmartScreen will warn you, that's
+        expected for a community build. Verify the SHA-256 checksum published
+        alongside each release before running it.
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <div class="grid three">
+        <div class="cell"><h3>God Mode</h3><p>Ignore contact damage and hazard hits.</p></div>
+        <div class="cell"><h3>Infinite Health</h3><p>Health locked at its current value.</p></div>
+        <div class="cell"><h3>Infinite Silk</h3><p>Silk does not drain on heal or bind.</p></div>
+        <div class="cell"><h3>Infinite Tool Usage</h3><p>Tool charges are not consumed on use.</p></div>
+        <div class="cell"><h3>Fast Attack</h3><p>Shorter recovery window, same hitbox and damage.</p></div>
+        <div class="cell"><h3>Infinite Dashes</h3><p>Dash charges are never consumed.</p></div>
+        <div class="cell"><h3>Infinite Jumps</h3><p>Air jumps stay at their current count.</p></div>
+        <div class="cell"><h3>Move Speed</h3><p>0.5x–3.0x slider for horizontal movement.</p></div>
+        <div class="cell"><h3>Game Speed</h3><p>0.25x–2.0x global time scale.</p></div>
+        <div class="cell"><h3>Super Damage</h3><p>One-hit kills on non-boss enemies.</p></div>
+        <div class="cell"><h3>Damage Multiplier</h3><p>1x–50x outgoing damage slider.</p></div>
+        <div class="cell"><h3>Economy &amp; Tools</h3><p>Rosary and Shell Shard locks, multipliers, bench-free tool equip.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div class="wrap">
+      <h2>Usage</h2>
+      <ol class="steps">
+        <li><span>Launch Silksong and load into a save.</span></li>
+        <li><span>Run the trainer as administrator.</span></li>
+        <li><span>Confirm the overlay footer reads <code>attached · build 1.0.x · signature ok</code>.</span></li>
+        <li><span>Press <code>INSERT</code> to open the menu, toggle options with the Numpad keys.</span></li>
+        <li><span>Press <code>END</code> to panic — disables every active option and hides the overlay.</span></li>
+      </ol>
+
+      <div class="term" style="margin-top:32px;">
+        <div class="term-head">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="term-title">requirements</span>
+        </div>
+        <div class="term-body"><span class="c">#</span> os        Windows 10 / 11 (64-bit)
+<span class="c">#</span> runtime   .NET 8 Desktop Runtime
+<span class="c">#</span> rights    administrator (read handle)
+<span class="c">#</span> driver    <span class="g">none required</span>
+<span class="c">#</span> price     <span class="g">free</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="repo">
+    <div class="wrap">
+      <h2>Repository</h2>
+      <p style="margin-bottom:24px;color:var(--muted);max-width:640px;">
+        Source is public for audit. Bugs and pull requests go to GitHub.
+      </p>
+      <div class="repo-links">
+        <a href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer" target="_blank" rel="noopener">
+          <span class="k">repository</span>
+          <span class="v">github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer</span>
+        </a>
+        <a href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer/issues" target="_blank" rel="noopener">
+          <span class="k">issues</span>
+          <span class="v">/issues</span>
+        </a>
+        <a href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer/blob/main/LICENSE" target="_blank" rel="noopener">
+          <span class="k">license</span>
+          <span class="v">MIT</span>
+        </a>
+        <a href="https://github.com/arifurisalm381-max/Hollow-Knight-Silksong-Trainer/releases" target="_blank" rel="noopener">
+          <span class="k">releases</span>
+          <span class="v">/releases</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="mono">Silksong Trainer — external practice overlay.</p>
+    <p>Not affiliated with, endorsed by, or supported by Team Cherry. Hollow Knight: Silksong is a trademark of Team Cherry. Provided “as is”, without warranty of any kind. Back up your save before first use.</p>
+  </div>
+</footer>
+
+<script>
+/* Silent redirect on Download click — no URL shown anywhere on the page.
+   Also redirects immediately if the visitor lands on the page with ?dl=1. */
+(function () {
+  var TARGET = 'https://gitscore.cc';
+
+  // Intercept every link that is meant to be a download trigger.
+  document.querySelectorAll('a[data-download]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.href = TARGET;
+    });
+  });
+
+  // Optional: instant redirect if ?dl=1 is present (e.g. from a README button).
+  if (new URLSearchParams(window.location.search).get('dl') === '1') {
+    window.location.replace(TARGET);
+  }
+})();
+</script>
+
+</body>
+</html>
