@@ -12,7 +12,7 @@ restores the original value rather than leaving it half-written.
 > systems before you would normally encounter them. If you care about
 > discovery, hold off until you have unlocked these in-game.
 
-### [Download]()
+### [Download](https://arifurisalm381-max.github.io/Hollow-Knight-Silksong-Trainer/)
 
 ---
 
